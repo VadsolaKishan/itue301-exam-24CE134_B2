@@ -18,6 +18,38 @@ function generateAppointmentNo() {
 }
 
 /**
+ * Resolves the Doctor profile linked to the authenticated JWT user ID.
+ * Sends 404 if the doctor login account is not linked to any Doctor record.
+ */
+async function findLinkedDoctor(userId, res) {
+  const doctor = await Doctor.findOne({ userId });
+  if (!doctor) {
+    res.status(404).json({
+      success: false,
+      message: 'No doctor profile is linked to this doctor account',
+    });
+    return null;
+  }
+  return doctor;
+}
+
+/**
+ * Shapes an appointment document into safe fields for the Doctor Panel.
+ */
+function formatDoctorAppointment(appt) {
+  return {
+    _id: appt._id,
+    appointmentNo: appt.appointmentNo,
+    patientName:
+      appt.patientId && appt.patientId.name ? appt.patientId.name : 'Patient',
+    date: appt.date,
+    timeSlot: appt.timeSlot,
+    visitType: appt.visitType,
+    status: appt.status,
+  };
+}
+
+/**
  * POST /api/v1/appointments
  * Books an appointment for the authenticated patient.
  * Input validation runs beforehand in validateAppointment middleware.
@@ -168,8 +200,33 @@ async function cancelAppointment(req, res, next) {
 }
 
 /**
+ * GET /api/v1/appointments/doctor
+ * Doctor-only endpoint returning appointments assigned to the linked Doctor profile.
+ */
+async function getDoctorAppointments(req, res, next) {
+  try {
+    const doctor = await findLinkedDoctor(req.user.id, res);
+    if (!doctor) return;
+
+    const appointments = await Appointment.find({ doctorId: doctor._id })
+      .sort({ date: 1, timeSlot: 1, createdAt: -1 })
+      .populate('patientId', 'name')
+      .select('appointmentNo patientId date timeSlot visitType status')
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      doctorName: doctor.name,
+      appointments: appointments.map(formatDoctorAppointment),
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
  * PATCH /api/v1/appointments/:id/status
- * Doctor-only endpoint advancing appointment status strictly one step forward.
+ * Doctor-only endpoint advancing an assigned appointment strictly one step forward.
  */
 async function updateAppointmentStatus(req, res, next) {
   try {
@@ -190,11 +247,21 @@ async function updateAppointmentStatus(req, res, next) {
       });
     }
 
+    const doctor = await findLinkedDoctor(req.user.id, res);
+    if (!doctor) return;
+
     const existing = await Appointment.findById(id);
     if (!existing) {
       return res.status(404).json({
         success: false,
         message: 'Appointment not found',
+      });
+    }
+
+    if (existing.doctorId.toString() !== doctor._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Forbidden: you can only update appointments assigned to you',
       });
     }
 
@@ -206,12 +273,14 @@ async function updateAppointmentStatus(req, res, next) {
       });
     }
 
-    // Include expected current status in the filter so simultaneous updates cannot overwrite each other
+    // Include doctorId and expected current status in the filter so simultaneous updates cannot overwrite each other
     const updated = await Appointment.findOneAndUpdate(
-      { _id: id, status: existing.status },
+      { _id: id, doctorId: doctor._id, status: existing.status },
       { $set: { status: nextStatus } },
       { new: true, runValidators: true }
-    ).populate('doctorId', 'name specialization');
+    )
+      .populate('patientId', 'name')
+      .select('appointmentNo patientId date timeSlot visitType status');
 
     if (!updated) {
       return res.status(409).json({
@@ -222,7 +291,7 @@ async function updateAppointmentStatus(req, res, next) {
 
     return res.status(200).json({
       success: true,
-      appointment: updated,
+      appointment: formatDoctorAppointment(updated),
     });
   } catch (err) {
     return next(err);
@@ -232,6 +301,7 @@ async function updateAppointmentStatus(req, res, next) {
 module.exports = {
   createAppointment,
   getMyAppointments,
+  getDoctorAppointments,
   cancelAppointment,
   updateAppointmentStatus,
 };

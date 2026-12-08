@@ -33,6 +33,8 @@ function errorHandler(err, req, res, next) {
 
     if (keyFields.includes('email')) {
       message = 'An account with this email already exists';
+    } else if (keyFields.includes('userId')) {
+      message = 'This user account is already linked to a doctor profile';
     } else if (
       keyFields.includes('doctorId') ||
       keyFields.includes('timeSlot')

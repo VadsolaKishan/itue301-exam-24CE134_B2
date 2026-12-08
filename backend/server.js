@@ -12,6 +12,7 @@ const errorHandler = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 // Register EventEmitter listeners once at startup
 require('./listeners/reminderListener');
@@ -48,6 +49,7 @@ app.use(requestLogger);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/doctors', doctorRoutes);
 app.use('/api/v1/appointments', appointmentRoutes);
+app.use('/api/v1/admin', adminRoutes);
 
 // 404 and global error handlers must be registered last
 app.use(notFound);

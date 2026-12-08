@@ -100,3 +100,4 @@ function validateAppointment(req, res, next) {
 }
 
 module.exports = validateAppointment;
+module.exports.parseMidnightUTC = parseMidnightUTC;

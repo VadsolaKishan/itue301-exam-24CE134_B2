@@ -22,9 +22,24 @@ const doctorSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
   },
   {
     timestamps: true,
+  }
+);
+
+// Enforce 1-to-1 uniqueness when a Doctor profile is linked to a User login,
+// while still allowing unlinked Doctor profiles without a userId.
+doctorSchema.index(
+  { userId: 1 },
+  {
+    unique: true,
+    sparse: true,
+    name: 'uniq_doctor_user_id',
   }
 );
 
