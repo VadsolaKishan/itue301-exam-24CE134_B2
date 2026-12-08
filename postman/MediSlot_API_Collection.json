@@ -197,6 +197,20 @@
           }
         },
         {
+          "name": "GET Doctor Appointments (Doctor Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{doctorToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/appointments/doctor",
+              "host": ["{{baseUrl}}"],
+              "path": ["appointments", "doctor"]
+            }
+          }
+        },
+        {
           "name": "PATCH Update Appointment Status (Doctor Only)",
           "request": {
             "method": "PATCH",

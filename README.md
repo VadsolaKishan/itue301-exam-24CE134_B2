@@ -27,11 +27,13 @@ A full-stack clinic appointment booking platform built with **React (Vite)**, **
 │   ├── routes/
 │   │   ├── authRoutes.js
 │   │   ├── doctorRoutes.js
-│   │   └── appointmentRoutes.js
+│   │   ├── appointmentRoutes.js
+│   │   └── adminRoutes.js
 │   ├── controllers/
 │   │   ├── authController.js
 │   │   ├── doctorController.js
-│   │   └── appointmentController.js
+│   │   ├── appointmentController.js
+│   │   └── adminController.js
 │   ├── middleware/
 │   │   ├── requestLogger.js
 │   │   ├── authGuard.js
@@ -52,8 +54,13 @@ A full-stack clinic appointment booking platform built with **React (Vite)**, **
         ├── App.jsx
         ├── styles.css
         ├── api/client.js
-        ├── context/AuthContext.jsx
+        ├── context/
+        │   ├── AuthContext.jsx
+        │   └── ToastContext.jsx
+        ├── utils/appointmentDisplay.js
         ├── components/
+        │   ├── Icons.jsx
+        │   ├── Footer.jsx
         │   ├── NavBar.jsx
         │   ├── ProtectedRoute.jsx
         │   └── AppointmentCard.jsx
@@ -61,7 +68,11 @@ A full-stack clinic appointment booking platform built with **React (Vite)**, **
             ├── LoginPage.jsx
             ├── BookAppointmentPage.jsx
             ├── MyAppointmentsPage.jsx
-            └── DoctorPanel.jsx
+            ├── DoctorPanel.jsx
+            ├── AdminDashboardPage.jsx
+            ├── AdminDoctorsPage.jsx
+            ├── AdminPatientsPage.jsx
+            └── AdminAppointmentsPage.jsx
 ```
 
 ---
@@ -149,10 +160,31 @@ npm run preview   # Production preview server (http://localhost:4173)
 | `PATCH` | `/api/v1/doctors/:id` | Doctor | Toggle `isAvailable` and invalidate `doctors:all` cache |
 | `POST` | `/api/v1/appointments` | Patient | Validate input, check clashes, compute fee, save & emit reminder |
 | `GET` | `/api/v1/appointments/my` | Patient | List authenticated patient's appointments sorted newest first |
+| `GET` | `/api/v1/appointments/doctor` | Doctor | List appointments assigned to the logged-in doctor's linked profile |
 | `PATCH` | `/api/v1/appointments/:id/cancel` | Owner | Cancel a `booked` appointment atomically; frees slot for rebooking |
 | `PATCH` | `/api/v1/appointments/:id/status` | Doctor | Advance status strictly forward: `booked` -> `checked-in` -> `in-consultation` -> `completed` |
+| `GET` | `/api/v1/admin/dashboard` | Admin | Summary counts (`totalDoctors`, `registeredPatients`, `bookedAppointments`, `cancelledAppointments`) and recent visits |
+| `GET` | `/api/v1/admin/doctors` | Admin | List all doctors for availability management |
+| `PATCH` | `/api/v1/admin/doctors/:id` | Admin | Toggle `isAvailable` and invalidate `doctors:all` cache |
+| `GET` | `/api/v1/admin/patients` | Admin | Searchable list of registered patients (passwords excluded) |
+| `GET` | `/api/v1/admin/patients/:id/appointments` | Admin | Appointment history for a specific patient |
+| `GET` | `/api/v1/admin/appointments` | Admin | Read-only list of all clinic appointments with doctor, date, and status filters |
 
 Importable Postman files are provided in `postman/MediSlot_API_Collection.json` and `postman/MediSlot_Local_Environment.json`.
+
+### Doctor Operations (Postman Examples)
+
+1. **Toggle Doctor Availability & Invalidate Cache**
+   - **Request:** `PATCH {{baseUrl}}/doctors/{{doctorId}}`
+   - **Headers:** `Authorization: Bearer {{doctorToken}}`, `Content-Type: application/json`
+   - **Body:** `{ "isAvailable": false }` (or `true`)
+   - **Result:** Returns `200 OK` with updated doctor and clears the `doctors:all` cache so the next `GET {{baseUrl}}/doctors` returns `X-Cache: MISS`.
+
+2. **Advance Appointment Status (Forward-Only)**
+   - **Request:** `PATCH {{baseUrl}}/appointments/{{appointmentId}}/status`
+   - **Headers:** `Authorization: Bearer {{doctorToken}}`, `Content-Type: application/json`
+   - **Body:** `{ "status": "checked-in" }` (sequence: `booked` → `checked-in` → `in-consultation` → `completed`)
+   - **Result:** Returns `200 OK` for the exact next stage, or `400 Bad Request` for skipped or backward transitions.
 
 ---
 
