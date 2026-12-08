@@ -1,45 +1,8 @@
-// Colour map object mapping each appointment status to pill badge styling
-const STATUS_COLOUR_MAP = {
-  booked: {
-    backgroundColor: '#dbeafe',
-    color: '#1d4ed8',
-    borderColor: '#93c5fd',
-  },
-  'checked-in': {
-    backgroundColor: '#ccfbf1',
-    color: '#0f766e',
-    borderColor: '#5eead4',
-  },
-  'in-consultation': {
-    backgroundColor: '#ffedd5',
-    color: '#c2410c',
-    borderColor: '#fdba74',
-  },
-  completed: {
-    backgroundColor: '#dcfce7',
-    color: '#15803d',
-    borderColor: '#86efac',
-  },
-  cancelled: {
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
-    borderColor: '#d1d5db',
-  },
-};
-
-/**
- * Formats an ISO/Date value as DD/MM/YYYY using UTC components so a midnight UTC
- * booking date never shifts to the previous or next calendar day in local time.
- */
-function formatDateDDMMYYYY(rawDate) {
-  if (!rawDate) return '-';
-  const d = new Date(rawDate);
-  if (Number.isNaN(d.getTime())) return '-';
-  const dd = String(d.getUTCDate()).padStart(2, '0');
-  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-  const yyyy = d.getUTCFullYear();
-  return `${dd}/${mm}/${yyyy}`;
-}
+import { VideoIcon } from './Icons';
+import {
+  formatDateDDMMYYYY,
+  STATUS_COLOUR_MAP,
+} from '../utils/appointmentDisplay';
 
 export default function AppointmentCard({
   appointmentNo,
@@ -50,11 +13,12 @@ export default function AppointmentCard({
   status,
   fee,
   onCancel,
+  onViewDetails,
 }) {
   const badgeStyle = STATUS_COLOUR_MAP[status] || STATUS_COLOUR_MAP.booked;
 
   return (
-    <article className="appointment-card">
+    <article className="appointment-card fade-in">
       <div className="appointment-card-header">
         <div>
           <span className="appointment-no">{appointmentNo}</span>
@@ -62,7 +26,10 @@ export default function AppointmentCard({
         </div>
         <div className="appointment-badges">
           {visitType === 'video' && (
-            <span className="video-tag">VIDEO</span>
+            <span className="video-tag">
+              <VideoIcon size={12} />
+              <span>VIDEO</span>
+            </span>
           )}
           <span className="status-pill" style={badgeStyle}>
             {status}
@@ -70,7 +37,7 @@ export default function AppointmentCard({
         </div>
       </div>
 
-      <dl className="appointment-details">
+      <dl className="appointment-schedule">
         <div>
           <dt>Date</dt>
           <dd>{formatDateDDMMYYYY(date)}</dd>
@@ -83,23 +50,35 @@ export default function AppointmentCard({
           <dt>Visit Type</dt>
           <dd>{visitType}</dd>
         </div>
-        <div>
-          <dt>Fee</dt>
-          <dd>₹{fee}</dd>
-        </div>
       </dl>
 
-      {status === 'booked' && (
-        <div className="appointment-actions">
-          <button
-            type="button"
-            className="btn btn-danger btn-sm"
-            onClick={() => onCancel(appointmentNo)}
-          >
-            Cancel
-          </button>
+      <footer className="appointment-footer">
+        <div>
+          <span className="appointment-fee-label">Consultation Fee</span>
+          <span className="appointment-fee-value">₹{fee}</span>
         </div>
-      )}
+
+        <div className="appointment-footer-actions">
+          {onViewDetails && (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => onViewDetails(appointmentNo)}
+            >
+              Details
+            </button>
+          )}
+          {status === 'booked' && (
+            <button
+              type="button"
+              className="btn btn-danger-outline btn-sm"
+              onClick={() => onCancel(appointmentNo)}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </footer>
     </article>
   );
 }

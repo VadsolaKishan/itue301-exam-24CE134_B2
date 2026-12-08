@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export default function ProtectedRoute({ children, requiredRole }) {
+export default function ProtectedRoute({ children, requiredRole, redirectTo }) {
   const { token, role } = useAuth();
 
   if (!token) {
@@ -9,7 +9,11 @@ export default function ProtectedRoute({ children, requiredRole }) {
   }
 
   if (requiredRole && role !== requiredRole) {
-    return <Navigate to="/my-appointments" replace />;
+    const fallbackPath =
+      typeof redirectTo === 'function'
+        ? redirectTo(role)
+        : redirectTo || '/my-appointments';
+    return <Navigate to={fallbackPath} replace />;
   }
 
   return children;
