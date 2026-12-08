@@ -1,0 +1,67 @@
+{
+  "id": "b7e21d9a-8c34-4b23-9c1f-medislotenv01",
+  "name": "MediSlot Local Environment",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "patientEmail",
+      "value": "patient@example.com",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "patientPassword",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "doctorEmail",
+      "value": "doctor@medislot.local",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "doctorPassword",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "patientToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "doctorToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "doctorId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "appointmentId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "bookingDate",
+      "value": "2026-12-15",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}
